@@ -22,8 +22,8 @@
 
 Summary:        Specialist tools for ALSA
 Name:           alsa-tools
-Version:        1.0.27
-Release:        4%{?dist}
+Version:        1.0.28
+Release:        2%{?dist}
 
 # Checked at least one source file from all the sub-projects contained in
 # the source tarball and they are consistent GPLv2+ - TJ 2007-11-15
@@ -44,9 +44,6 @@ Source5:        90-alsa-tools-firmware.rules
 Source6:        hwmixvolume.png
 Source7:        hwmixvolume.desktop
 Source9:        hdajackretask.desktop
-
-# build fix for non-x86 arches
-Patch0:         %{name}-1.0.27-non-x86.patch
 
 BuildRequires:  alsa-lib-devel >= 1.0.24
 %if 0%{!?_without_tools:1}
@@ -102,7 +99,6 @@ The following tools are available:
 
 %prep
 %setup -q -n %{name}-%{version}
-%patch0 -p1 -b .non-x86
 
 %build
 mv seq/sbiload . ; rm -rf seq
@@ -237,6 +233,13 @@ install -m 644 %{SOURCE5} %{buildroot}/lib/udev/rules.d
 %endif
 
 %changelog
+* Tue Jun 23 2015 Jaroslav Kysela <jkysela@redhat.com> - 1.0.28-2
+- Fix bogus dates in spec
+
+* Tue Sep 16 2014 Jaroslav Kysela <jkysela@redhat.com> - 1.0.28-1
+- Updated to 1.0.28
+- Resolves: rhbz#1112210
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.0.27-4
 - Mass rebuild 2014-01-24
 
@@ -392,7 +395,7 @@ install -m 644 %{SOURCE5} %{buildroot}/lib/udev/rules.d
 * Wed Apr 06 2005 Thorsten Leemhuis <fedora[AT]leemhuis.info> - 1.0.8-1
 - Update to 1.0.8
 
-* Sun Mar 29 2005 Thorsten Leemhuis <fedora[AT]leemhuis.info> - 0:1.0.6-2
+* Tue Mar 29 2005 Thorsten Leemhuis <fedora[AT]leemhuis.info> - 0:1.0.6-2
 - Add "--without tools" and "--with firmware" options
 - Drop unneeded BR: automake
 
@@ -418,7 +421,7 @@ install -m 644 %{SOURCE5} %{buildroot}/lib/udev/rules.d
 - Split package in alsa-tools and alsa-tools-firmware
 - Integrate more docs
 
-* Fri Dec 06 2003 Thorsten Leemhuis <fedora[AT]leemhuis.info> 1.0.0-0.fdr.0.2.rc2
+* Sat Dec 06 2003 Thorsten Leemhuis <fedora[AT]leemhuis.info> 1.0.0-0.fdr.0.2.rc2
 - Update to 1.0.0rc2
 - some minor corrections in style
 
