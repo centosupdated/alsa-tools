@@ -5,14 +5,20 @@
 # work. (RPM spec file voodoo)
 %if 0%{?rhel}	
 %global _without_tools 1 	
+%ifarch i686 x86_64
+%global _hda_tools 0
+%endif
 %endif
 
-%ifarch ppc ppc64
+%{?!_without_tools:     %global builddirstools as10k1 echomixer envy24control hdspconf hdspmixer hwmixvolume rmedigicontrol sbiload sscape_ctl us428control hda-verb hdajackretask hdajacksensetest }
+
+%ifnarch ppc ppc64
 # sb16_csp doesn't build on PPC; see bug #219010
-%{?!_without_tools:     %global builddirstools as10k1 echomixer envy24control hdspconf hdspmixer hwmixvolume rmedigicontrol sbiload sscape_ctl us428control hda-verb hdajackretask }
-%else
-%{?!_without_tools:     %global builddirstools as10k1 echomixer envy24control hdspconf hdspmixer hwmixvolume rmedigicontrol sbiload sb16_csp sscape_ctl us428control hda-verb hdajackretask }
+%{?!_without_tools:     %global builddirstools %{builddirstools} sb16_csp sscape_ctl }
 %endif
+
+# Include HDA tools for RHEL
+%{?_hda_tools:          %global builddirstools hda-verb hdajackretask hdajacksensetest }
 
 %{?!_without_firmware:  %global builddirsfirmw hdsploader mixartloader usx2yloader vxloader }
 
@@ -22,8 +28,8 @@
 
 Summary:        Specialist tools for ALSA
 Name:           alsa-tools
-Version:        1.0.28
-Release:        2%{?dist}
+Version:        1.1.0
+Release:        1%{?dist}
 
 # Checked at least one source file from all the sub-projects contained in
 # the source tarball and they are consistent GPLv2+ - TJ 2007-11-15
@@ -56,7 +62,12 @@ Requires:       xorg-x11-fonts-misc
 # Needed for hwmixvolume
 Requires:       python-alsa
 %endif
+%if 0%{?_hda_tools:1}
+BuildRequires:  gtk3-devel
+Buildrequires:  desktop-file-utils
+%endif
 
+%if 0%{!?_hda_tools:1}
 %description
 This package contains several specialist tools for use with ALSA, including
 a number of programs that provide access to special hardware facilities on
@@ -77,7 +88,17 @@ certain sound cards.
 * us428control - Control tool for Tascam 428
 * hda-verb - Direct HDA codec access
 * hdajackretask - Reassign the I/O jacks on the HDA hardware
+* hdajacksensetest - The sense test for the I/O jacks on the HDA hardware
+%else
+%description
+This package contains several specialist tools for use with ALSA, including
+a number of programs that provide access to special hardware facilities on
+certain sound cards.
 
+* hda-verb - Direct HDA codec access
+* hdajackretask - Reassign the I/O jacks on the HDA hardware
+* hdajacksensetest - The sense test for the I/O jacks on the HDA hardware
+%endif
 
 %package firmware
 Summary:        ALSA tools for uploading firmware to some soundcards
@@ -193,6 +214,7 @@ install -m 644 %{SOURCE5} %{buildroot}/lib/udev/rules.d
 %{_bindir}/us428control
 %{_bindir}/hda-verb
 %{_bindir}/hdajackretask
+%{_bindir}/hdajacksensetest
 %{_datadir}/applications/echomixer.desktop
 %{_datadir}/applications/envy24control.desktop
 %{_datadir}/applications/hdspconf.desktop
@@ -216,6 +238,16 @@ install -m 644 %{SOURCE5} %{buildroot}/lib/udev/rules.d
 
 %endif
 
+%if 0%{?_hda_tools:1}
+%files
+%doc %{_docdir}/%{name}-%{version}/hda-verb
+%doc %{_docdir}/%{name}-%{version}/hdajackretask
+%{_bindir}/hda-verb
+%{_bindir}/hdajackretask
+%{_bindir}/hdajacksensetest
+%{_datadir}/applications/hdajackretask.desktop
+%endif
+
 %if 0%{!?_without_firmware:1}
 %files firmware
 %dir %{_docdir}/%{name}-%{version}
@@ -233,6 +265,11 @@ install -m 644 %{SOURCE5} %{buildroot}/lib/udev/rules.d
 %endif
 
 %changelog
+* Mon Jun  6 2016 Jaroslav Kysela <jkysela@redhat.com> - 1.1.0-1
+- Updated to 1.1.0
+- Enable hda-verb, hdajackretast, hdajacksensetest for i686/x86_64
+- Resolves: rhbz#1172560
+
 * Tue Jun 23 2015 Jaroslav Kysela <jkysela@redhat.com> - 1.0.28-2
 - Fix bogus dates in spec
 
